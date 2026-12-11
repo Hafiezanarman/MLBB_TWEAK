@@ -33,7 +33,7 @@ Supported packages:
 | --- | --- | --- |
 | **KernelSU** | Native `webroot` WebUI | Full nine-page WebUI |
 | **APatch** | Native `webroot` WebUI (KernelSU-compatible bridge) | Full nine-page WebUI |
-| **Magisk** | No native module WebUI | `action.sh` status/terminal menu, plus `scripts/api.sh`; optional WebUI X host |
+| **Magisk** | Opened through the standalone **KsuWebUI** host | Module **Action** button or `action.sh`; full nine-page WebUI in KsuWebUI, plus `scripts/api.sh` |
 
 - **Architecture:** ARM64 (`arm64` / `aarch64`) only.
 - **Android:** 12 through 17 (API 31–37).
@@ -79,15 +79,15 @@ See **[INSTALL.md](INSTALL.md)** for full instructions.
 
 Quick version:
 
-1. Download `MLBB_TWEAK-v1.0.1.zip`.
+1. Download `MLBB_TWEAK-v1.0.3.zip`.
 2. Install it from your root manager’s module installer.
 3. Reboot.
 4. KernelSU/APatch: open the module card → **Open WebUI**.  
-   Magisk: tap **Action** or run `su -c sh /data/adb/modules/mlbb_tweak/action.sh status`.
+   Magisk: tap the module’s **Action** button. It prints the status and opens the WebUI in **KsuWebUI**, or prints the CLI if no host is installed.
 5. Make sure **Module**, **MLBB profile** and **Automatic detection** are enabled.
 6. Launch MLBB; the profile is applied when the game becomes foreground and restored when it leaves.
 
-> Magisk’s native manager cannot render a module `webroot`. That is a Magisk limitation, not a broken WebUI. The Action panel and CLI are the supported fallback; WebUI X Portable can optionally host the same `webroot` on Magisk.
+> Magisk’s native manager cannot render a module `webroot`. This module does not pretend otherwise: the **Action** button launches the installed KsuWebUI host (`io.github.a13e300.ksuwebui`) with this module’s page. Install KsuWebUI from its release page if the Action button reports that no host is present.
 
 ## Using the WebUI
 
@@ -111,13 +111,22 @@ All controls call `scripts/api.sh` through the native `ksu` bridge. If the bridg
 su -c sh /data/adb/modules/mlbb_tweak/action.sh status
 su -c sh /data/adb/modules/mlbb_tweak/action.sh apply
 su -c sh /data/adb/modules/mlbb_tweak/action.sh restore
+su -c sh /data/adb/modules/mlbb_tweak/action.sh webui
+su -c sh /data/adb/modules/mlbb_tweak/action.sh webview
 su -c sh /data/adb/modules/mlbb_tweak/action.sh diagnose
 su -c sh /data/adb/modules/mlbb_tweak/action.sh clear
 su -c sh /data/adb/modules/mlbb_tweak/action.sh on
 su -c sh /data/adb/modules/mlbb_tweak/action.sh off
 ```
 
-On a terminal with interactive input, running `action.sh` without arguments opens a small menu.
+Running `action.sh` with no arguments prints the status, then opens the WebUI when a host is installed. It never waits for input, so Magisk’s Action button always returns. The interactive menu is opt-in: run `action.sh menu` from a real terminal.
+
+If the WebUI opens and then disappears by itself, the ROM’s system WebView is the cause, not the module. Check the provider and optionally switch it to Google WebView (reversible):
+
+```sh
+su -c sh /data/adb/modules/mlbb_tweak/action.sh webview
+su -c sh /data/adb/modules/mlbb_tweak/action.sh webview fix
+```
 
 The JSON backend can also be used directly:
 
@@ -162,7 +171,7 @@ chmod +x build.sh
 ./build.sh
 ```
 
-The flashable ZIP is written to the project’s parent directory as `MLBB_TWEAK-v1.0.1.zip` by default:
+The flashable ZIP is written to the project’s parent directory as `MLBB_TWEAK-v1.0.3.zip` by default:
 
 ```sh
 ./build.sh /path/to/output.zip
@@ -181,7 +190,7 @@ updateJson=https://raw.githubusercontent.com/Hafiezanarman/MLBB_TWEAK/main/updat
 Magisk (and compatible KernelSU/APatch managers) reads this manifest to show a newer version. `update.json` points at the matching GitHub Release asset:
 
 ```text
-https://github.com/Hafiezanarman/MLBB_TWEAK/releases/download/v1.0.1/MLBB_TWEAK-v1.0.1.zip
+https://github.com/Hafiezanarman/MLBB_TWEAK/releases/download/v1.0.3/MLBB_TWEAK-v1.0.3.zip
 ```
 
 Publishing a new version:
@@ -190,7 +199,7 @@ Publishing a new version:
 2. Update `version`, `versionCode`, `zipUrl` and `changelog` in `update.json`.
 3. Add the release notes to `CHANGELOG.md`.
 4. Commit and push to `main`.
-5. Tag and push the same version: `git tag v1.0.1 && git push origin v1.0.1`.
+5. Tag and push the same version: `git tag v1.0.3 && git push origin v1.0.3`.
 
 The `Release` workflow checks that the tag matches `module.prop`, builds the ZIP, and attaches it to the GitHub Release. A release asset must exist at the `zipUrl` before users can download it; update checks also require the repository and raw manifest to be public.
 
@@ -241,12 +250,14 @@ MLBB_TWEAK/
 
 | Symptom | What to check |
 | --- | --- |
-| WebUI is blank on Magisk | Expected: Magisk does not render module `webroot`. Use `action.sh` or a WebUI host. |
-| “No root bridge” in WebUI | Open the module from KernelSU/APatch’s module card, not from a normal browser. |
+| WebUI is blank on Magisk | Magisk cannot render module `webroot`. Tap **Action** or run `action.sh webui`; it opens the page in KsuWebUI. |
+| Action says “No WebUI host found” | Install KsuWebUI (`io.github.a13e300.ksuwebui`), then tap **Action** again. |
+| WebUI opens then closes by itself | Android 17 ROMs with the AOSP `com.android.webview` can crash the WebView window on exit. Run `action.sh webview fix` to switch to Google WebView, or update Android System WebView. |
+| “No root bridge” in WebUI | Open the module from the root manager module card or the KsuWebUI host, not from a normal browser. |
 | Profile never applies | MLBB package installed? Module, profile and auto-detect enabled? Monitor running? Check logs. |
 | GameManager unsupported | The ROM/game does not list performance mode. The module logs a skip and makes no change. |
 | High memory usage | Android uses free RAM as cache. Check MemAvailable, not raw used percentage. |
-| Action does nothing | Magisk’s Action button has no interactive stdin; use the `status/apply/restore` commands above. |
+| Action shows status but no menu | By design: Magisk’s Action button has no interactive stdin. Run `action.sh menu` from a real terminal, or use the `status/apply/restore` commands above. |
 
 See **[UNINSTALL.md](UNINSTALL.md)** for recovery and clean removal.
 
