@@ -79,7 +79,7 @@ See **[INSTALL.md](INSTALL.md)** for full instructions.
 
 Quick version:
 
-1. Download `MLBB_TWEAK-v1.0.0.zip`.
+1. Download `MLBB_TWEAK-v1.0.1.zip`.
 2. Install it from your root manager’s module installer.
 3. Reboot.
 4. KernelSU/APatch: open the module card → **Open WebUI**.  
@@ -162,7 +162,7 @@ chmod +x build.sh
 ./build.sh
 ```
 
-The flashable ZIP is written to the project’s parent directory as `MLBB_TWEAK-v1.0.0.zip` by default:
+The flashable ZIP is written to the project’s parent directory as `MLBB_TWEAK-v1.0.1.zip` by default:
 
 ```sh
 ./build.sh /path/to/output.zip
@@ -181,7 +181,7 @@ updateJson=https://raw.githubusercontent.com/Hafiezanarman/MLBB_TWEAK/main/updat
 Magisk (and compatible KernelSU/APatch managers) reads this manifest to show a newer version. `update.json` points at the matching GitHub Release asset:
 
 ```text
-https://github.com/Hafiezanarman/MLBB_TWEAK/releases/download/v1.0.0/MLBB_TWEAK-v1.0.0.zip
+https://github.com/Hafiezanarman/MLBB_TWEAK/releases/download/v1.0.1/MLBB_TWEAK-v1.0.1.zip
 ```
 
 Publishing a new version:
@@ -190,7 +190,7 @@ Publishing a new version:
 2. Update `version`, `versionCode`, `zipUrl` and `changelog` in `update.json`.
 3. Add the release notes to `CHANGELOG.md`.
 4. Commit and push to `main`.
-5. Tag and push the same version: `git tag v1.0.0 && git push origin v1.0.0`.
+5. Tag and push the same version: `git tag v1.0.1 && git push origin v1.0.1`.
 
 The `Release` workflow checks that the tag matches `module.prop`, builds the ZIP, and attaches it to the GitHub Release. A release asset must exist at the `zipUrl` before users can download it; update checks also require the repository and raw manifest to be public.
 

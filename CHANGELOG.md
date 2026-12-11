@@ -2,6 +2,13 @@
 
 All notable changes to MLBB TWEAK are documented here.
 
+## [1.0.1] – 2026-12-11
+
+### Changed
+
+- Aligned the release version to v1.0.1 (versionCode 10001) across `module.prop`, `update.json`, the installer, WebUI footer, build script and documentation.
+- No functional or behavioral changes in this maintenance release.
+
 ## [1.0.0] – 2026-12-11
 
 ### Added
